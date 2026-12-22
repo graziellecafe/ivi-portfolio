@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-moon-blue: #94a6b7;
+  --color-moon-ice: #dae3ea;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden; /* evita barra de rolagem na tela inteira do macOS */
+  user-select: none; /* deixa com cara de sistema operacional */
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
