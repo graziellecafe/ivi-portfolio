@@ -1,21 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import {
-  Home,
-  Folder,
-  User,
-  Zap,
-  Mail,
-  FileText,
-  Lock,
-  PanelLeft,
-} from "lucide-react";
+import { Home, Folder, User, Zap, Mail, Lock, PanelLeft } from "lucide-react";
 import type { SectionId } from "../types";
 import { InicioSection } from "./sections/InicioSection";
+import { ProjetosSection } from "./sections/ProjetosSection";
 import { SobreMimSection } from "./sections/SobreMimSection";
 import { HabilidadesSection } from "./sections/HabilidadesSection";
 import { ContatoSection } from "./sections/ContatoSection";
-import { ComissoesSection } from "./sections/ComissoesSection";
 
 interface MacWindowProps {
   activeSection: SectionId;
@@ -31,11 +22,10 @@ const SIDEBAR_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "inicio", label: "Início", icon: Home },
-  { id: "projetos", label: "Projetos", icon: Folder },
   { id: "sobre", label: "Sobre Mim", icon: User },
+  { id: "projetos", label: "Projetos", icon: Folder },
   { id: "habilidades", label: "Habilidades", icon: Zap },
   { id: "contato", label: "Contato", icon: Mail },
-  { id: "comissoes", label: "Comissões", icon: FileText },
 ];
 
 const SECTION_TITLES: Record<SectionId, string> = {
@@ -44,7 +34,6 @@ const SECTION_TITLES: Record<SectionId, string> = {
   sobre: "Sobre Mim",
   habilidades: "Habilidades",
   contato: "Contato",
-  comissoes: "Comissões",
 };
 
 export function MacWindow({
@@ -55,6 +44,24 @@ export function MacWindow({
   onClose,
 }: MacWindowProps) {
   const [isMaximized, setIsMaximized] = useState(false);
+
+  // Fecha ao apertar ESC (se o zoom interno de alguma foto não tiver consumido o ESC antes)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  // Apenas Projetos abre sem modal, com fundo transparente mostrando o Mac atrás
+  if (activeSection === "projetos") {
+    return <ProjetosSection onNavigate={onSelectSection} onClose={onClose} />;
+  }
 
   const windowTitle = showSidebar
     ? `Portfólio • Ivi — MOON Design`
@@ -73,25 +80,7 @@ export function MacWindow({
       return <HabilidadesSection />;
     }
 
-    if (activeSection === "contato") {
-      return <ContatoSection />;
-    }
-
-    if (activeSection === "comissoes") {
-      return <ComissoesSection onNavigate={onSelectSection} />;
-    }
-
-    return (
-      <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-[#dae3ea]/35 border border-dashed border-[#94a6b7]">
-        <span className="text-3xl mb-2">✨</span>
-        <h3 className="text-lg font-semibold text-slate-800">
-          Seção: {SECTION_TITLES[activeSection]}
-        </h3>
-        <p className="text-sm text-slate-600 mt-1 max-w-sm">
-          Vamos montar o conteúdo completo dessa tela na próxima etapa!
-        </p>
-      </div>
-    );
+    return <ContatoSection />;
   };
 
   return (
@@ -107,12 +96,11 @@ export function MacWindow({
       }`}>
       {/* Barra superior clarinha */}
       <div className="h-11 shrink-0 px-4 flex items-center justify-between bg-[#f4f7f9] border-b border-[#dae3ea]">
-        {/* Botões semáforo + alternar barra lateral */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              title="Fechar"
+              title="Fechar (Esc)"
               className="w-3 h-3 rounded-full bg-[#ff5f57] hover:brightness-90 border border-[#e0443e] cursor-pointer"
             />
             <button
@@ -141,7 +129,6 @@ export function MacWindow({
           </button>
         </div>
 
-        {/* Barra de endereço central */}
         <div className="flex items-center gap-1.5 px-4 py-1 rounded-lg bg-[#e9eff4] text-xs text-slate-600 font-medium truncate max-w-[60%]">
           <Lock className="w-3 h-3 text-[#94a6b7] shrink-0" />
           <span className="truncate">{windowTitle}</span>
@@ -152,7 +139,6 @@ export function MacWindow({
 
       {/* Corpo da janela */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Barra lateral (só aparece quando showSidebar = true) */}
         {showSidebar && (
           <aside className="w-44 sm:w-52 shrink-0 bg-[#eef3f7] border-r border-[#dae3ea] p-3 flex flex-col gap-1 overflow-y-auto">
             {SIDEBAR_ITEMS.map((item) => {
@@ -176,9 +162,23 @@ export function MacWindow({
           </aside>
         )}
 
-        {/* Área de conteúdo principal branca */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-7 bg-white">
-          {renderContent()}
+        {/* Área de conteúdo principal branca + rodapé de crédito */}
+        <div className="flex-1 overflow-y-auto p-5 sm:p-7 bg-white flex flex-col">
+          <div className="flex-1">{renderContent()}</div>
+
+          <footer className="mt-8 pt-4 border-t border-[#eef3f7] text-center">
+            <p className="text-[11.5px] text-slate-400">
+              desenvolvido por{" "}
+              <a
+                href="https://oi-eu-sou-a-cafe.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-[#94a6b7] hover:text-slate-700 underline underline-offset-2 transition-colors">
+                @graziellecafe
+              </a>{" "}
+              ☕
+            </p>
+          </footer>
         </div>
       </div>
     </motion.section>

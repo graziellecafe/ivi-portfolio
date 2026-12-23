@@ -1,184 +1,129 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { FaWhatsapp, FaInstagram, FaBehance } from "react-icons/fa";
-import { Mail, Send, CheckCircle2 } from "lucide-react";
+import { FaInstagram, FaTwitter } from "react-icons/fa";
+import { ExternalLink, Copy, Check, Sparkles } from "lucide-react";
 
-const QUICK_CONTACTS = [
-  {
-    id: "whatsapp",
-    label: "WhatsApp",
-    value: "+55 (11) 98765-4321",
-    subtitle: "Chamar no WhatsApp",
-    href: "https://wa.me/5511987654321",
-    icon: FaWhatsapp,
-  },
+const SOCIAL_LINKS = [
   {
     id: "instagram",
-    label: "Instagram",
-    value: "@ivi.moon.design",
-    subtitle: "Acompanhar novidades",
-    href: "https://instagram.com/",
-    icon: FaInstagram,
+    name: "Instagram",
+    handle: "@pjmdiorxzdesigns",
+    description: "Portfólio visual, novidades e atendimento direto pela DM.",
+    href: "https://www.instagram.com/pjmdiordesigns?avpt=MWdsajF6cXk5M2s0bw==",
+    buttonText: "Abrir Instagram",
+    icon: (
+      <div
+        className="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform"
+        style={{
+          background:
+            "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
+        }}>
+        <FaInstagram className="w-7 h-7" />
+      </div>
+    ),
   },
   {
-    id: "email",
-    label: "E-mail",
-    value: "contato@moondesign.com",
-    subtitle: "Enviar e-mail direto",
-    href: "mailto:contato@moondesign.com",
-    icon: Mail,
-  },
-  {
-    id: "behance",
-    label: "Behance & Portfólio",
-    value: "behance.net/ivimoon",
-    subtitle: "Ver projetos completos",
-    href: "https://behance.net/",
-    icon: FaBehance,
+    id: "twitter",
+    name: "Twitter",
+    handle: "@pjmdiorxz",
+    description: "Acompanhe postagens diárias, avisos e mande uma DM.",
+    href: "https://x.com/pjmdiorxz",
+    buttonText: "Abrir Twitter",
+    icon: (
+      <div className="w-12 h-12 shrink-0 rounded-2xl bg-[#1DA1F2] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+        <FaTwitter className="w-6 h-6" />
+      </div>
+    ),
   },
 ];
 
 export function ContatoSection() {
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
-  const [mensagem, setMensagem] = useState("");
-  const [enviado, setEnviado] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!nome.trim() || !email.trim() || !mensagem.trim()) return;
-
-    setEnviado(true);
-    setNome("");
-    setEmail("");
-    setMensagem("");
-
-    setTimeout(() => setEnviado(false), 4000);
+  const handleCopy = (id: string, handle: string) => {
+    navigator.clipboard.writeText(handle);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   return (
-    <div className="space-y-5">
-      {/* Cabeçalho */}
-      <div>
+    <div className="space-y-6">
+      {/* Cabeçalho centralizado */}
+      <div className="text-center max-w-md mx-auto">
         <h2 className="text-2xl sm:text-[26px] font-bold text-[#141c2b] tracking-tight">
           Vamos conversar? <span className="inline-block">💌</span>
         </h2>
-        <p className="mt-1 text-sm text-[#4b5563]">
-          Estou aberta a novas comissões, parcerias e projetos criativos! Vamos
-          criar algo incrível juntos?
+        <p className="mt-1.5 text-sm text-[#4b5563]">
+          Me chame na DM pelo Instagram ou Twitter para tirar dúvidas, conversar
+          sobre ideias ou solicitar um projeto!
         </p>
       </div>
 
-      {/* Conteúdo em 2 colunas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Coluna Esquerda: Contatos Rápidos */}
-        <div className="space-y-3">
-          <h3 className="text-base font-bold text-[#111827]">
-            Contatos Rápidos
-          </h3>
+      {/* 2 Cards principais lado a lado */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+        {SOCIAL_LINKS.map((social) => {
+          const isCopied = copiedId === social.id;
 
-          <div className="space-y-2.5">
-            {QUICK_CONTACTS.map((contact) => {
-              const Icon = contact.icon;
-
-              return (
-                <motion.a
-                  key={contact.id}
-                  href={contact.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  whileHover={{ x: 4 }}
-                  transition={{ type: "spring", stiffness: 350, damping: 24 }}
-                  className="flex items-center gap-3.5 p-3.5 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#94a6b7] hover:bg-[#eef3f7]/60 transition-colors">
-                  <div className="w-10 h-10 shrink-0 rounded-xl bg-[#eef3f7] border border-[#dae3ea] flex items-center justify-center text-[#94a6b7]">
-                    <Icon className="w-5 h-5" />
-                  </div>
+          return (
+            <motion.div
+              key={social.id}
+              whileHover={{ y: -4 }}
+              transition={{ type: "spring", stiffness: 320, damping: 24 }}
+              className="group relative overflow-hidden rounded-2xl bg-[#f8fafc] border border-[#dce5ee] hover:border-[#94a6b7] p-5 shadow-xs hover:shadow-[0_12px_28px_rgba(148,166,183,0.22)] transition-all flex flex-col justify-between">
+              <div>
+                {/* Logo colorida original + Nome */}
+                <div className="flex items-center gap-3.5">
+                  {social.icon}
 
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-[#111827]">
-                      {contact.label}
-                    </h4>
-                    <p className="text-xs text-[#4b5563] truncate">
-                      {contact.value}
+                    <h3 className="text-base font-bold text-[#111827]">
+                      {social.name}
+                    </h3>
+                    <p className="text-xs font-semibold text-[#94a6b7] truncate">
+                      {social.handle}
                     </p>
-                    <span className="text-[11px] text-[#94a6b7] font-medium">
-                      {contact.subtitle}
-                    </span>
                   </div>
-                </motion.a>
-              );
-            })}
-          </div>
-        </div>
+                </div>
 
-        {/* Coluna Direita: Formulário de Mensagem */}
-        <div className="rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] p-5">
-          <h3 className="text-base font-bold text-[#111827] mb-3.5">
-            Envie uma mensagem <span className="inline-block">✨</span>
-          </h3>
-
-          {enviado ? (
-            <div className="h-60 flex flex-col items-center justify-center text-center p-4 rounded-xl bg-white border border-[#dae3ea]">
-              <CheckCircle2 className="w-10 h-10 text-[#94a6b7] mb-2" />
-              <p className="text-sm font-bold text-[#111827]">
-                Mensagem enviada!
-              </p>
-              <p className="text-xs text-[#4b5563] mt-1">
-                Obrigada pelo contato. A Ivi responderá em breve!
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-[#374151] mb-1">
-                  Nome
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  placeholder="Seu nome"
-                  className="w-full px-3.5 py-2 rounded-lg bg-white border border-[#d8e1ea] text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#94a6b7] transition-colors"
-                />
+                {/* Descrição */}
+                <p className="mt-3.5 text-xs leading-relaxed text-[#4b5563]">
+                  {social.description}
+                </p>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#374151] mb-1">
-                  E-mail
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="seu@email.com"
-                  className="w-full px-3.5 py-2 rounded-lg bg-white border border-[#d8e1ea] text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#94a6b7] transition-colors"
-                />
-              </div>
+              {/* Ações: Abrir rede + Copiar @ */}
+              <div className="mt-5 flex items-center gap-2">
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-[#94a6b7] hover:brightness-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-2xs">
+                  <span>{social.buttonText}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
 
-              <div>
-                <label className="block text-xs font-semibold text-[#374151] mb-1">
-                  Mensagem
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  value={mensagem}
-                  onChange={(e) => setMensagem(e.target.value)}
-                  placeholder="Conte um pouco sobre a sua ideia ou comissão..."
-                  className="w-full px-3.5 py-2 rounded-lg bg-white border border-[#d8e1ea] text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none focus:border-[#94a6b7] transition-colors resize-none"
-                />
+                <button
+                  type="button"
+                  onClick={() => handleCopy(social.id, social.handle)}
+                  title="Copiar usuário"
+                  className="p-2.5 rounded-xl bg-white border border-[#d8e1ea] text-[#4b5563] hover:text-[#111827] hover:border-[#94a6b7] transition-colors cursor-pointer">
+                  {isCopied ? (
+                    <Check className="w-4 h-4 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </button>
               </div>
+            </motion.div>
+          );
+        })}
+      </div>
 
-              <button
-                type="submit"
-                className="w-full py-2.5 rounded-lg bg-[#94a6b7] hover:brightness-95 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs">
-                <Send className="w-3.5 h-3.5" />
-                <span>Enviar Mensagem</span>
-              </button>
-            </form>
-          )}
+      {/* Aviso delicado de atendimento */}
+      <div className="flex justify-center">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#eef3f7] border border-[#dae3ea] text-xs font-medium text-[#4b5563]">
+          <Sparkles className="w-3.5 h-3.5 text-[#94a6b7]" />
+          <span>Atendimento direto por DM no Instagram e Twitter</span>
         </div>
       </div>
     </div>

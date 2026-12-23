@@ -2,34 +2,35 @@ import { motion } from "framer-motion";
 import { Palette, Layout, Share2, Type } from "lucide-react";
 
 const DESIGN_TOOLS = [
-  {
+  /* {
     name: "Figma",
     short: "Fg",
     badgeBg: "bg-[#1e1e1e] text-white",
     level: 95,
     subtitle: "UI/UX & Protótipos",
+  },*/
+  {
+    name: "Canva",
+    short: "Cv",
+    badgeBg: "bg-[#7d2ae8] text-white",
+    level: 90,
+    subtitle: "Social Media & Criativos",
   },
   {
     name: "Adobe Photoshop",
     short: "Ps",
     badgeBg: "bg-[#001e36] text-[#31a8ff]",
-    level: 90,
+    level: 75,
     subtitle: "Edição & Arte Digital",
   },
+  /*
   {
     name: "Adobe Illustrator",
     short: "Ai",
     badgeBg: "bg-[#330000] text-[#ff9a00]",
     level: 85,
     subtitle: "Vetores & Identidade",
-  },
-  {
-    name: "Canva",
-    short: "Cv",
-    badgeBg: "bg-[#7d2ae8] text-white",
-    level: 85,
-    subtitle: "Social Media & Criativos",
-  },
+  },*/
 ];
 
 const SPECIALTIES = [

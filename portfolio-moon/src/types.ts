@@ -3,5 +3,4 @@ export type SectionId =
   | "projetos"
   | "sobre"
   | "habilidades"
-  | "contato"
-  | "comissoes";
+  | "contato";

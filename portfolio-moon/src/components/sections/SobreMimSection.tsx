@@ -6,7 +6,6 @@ const TAGS = [
   "Banners",
   "Direção Criativa",
   "Design Digital",
-  "Ilustração",
   "Branding",
 ];
 
@@ -34,35 +33,31 @@ const HIGHLIGHTS = [
 const MOODBOARD = [
   {
     id: "m1",
-    label: "Cisne MOON",
-    image: "/assets/cisne.png",
+    label: "Cisne & Pérolas",
+    image: "/assets/mood-01.jpg",
     bg: "bg-[#eef3f7]",
-    fit: "object-contain p-2",
     fallback: "🦢",
   },
   {
     id: "m2",
-    label: "Identidade",
-    image: "/assets/projeto-01.jpg",
+    label: "Conchas & Laços",
+    image: "/assets/mood-02.jpg",
     bg: "bg-[#dce5ee]",
-    fit: "object-cover",
-    fallback: "🎀",
+    fallback: "🐚",
   },
   {
     id: "m3",
-    label: "Banners",
-    image: "/assets/projeto-02.jpg",
+    label: "Universo MOON",
+    image: "/assets/mood-03.jpg",
     bg: "bg-[#dce5ee]",
-    fit: "object-cover",
-    fallback: "✨",
+    fallback: "🌙",
   },
   {
     id: "m4",
-    label: "Paleta #dae3ea",
-    image: "",
-    bg: "bg-gradient-to-br from-[#dae3ea] to-[#94a6b7]",
-    fit: "",
-    fallback: "🐚",
+    label: "Papelaria & Detalhes",
+    image: "/assets/mood-04.jpg",
+    bg: "bg-[#eef3f7]",
+    fallback: "💌",
   },
 ];
 
@@ -85,10 +80,12 @@ export function SobreMimSection() {
             </p>
 
             <p className="mt-3 text-[13.5px] leading-relaxed text-[#374151]">
-              Apaixonada por criar identidades visuais delicadas, memoráveis e
-              cheias de personalidade. Fundei a <strong>MOON</strong> para
-              transformar ideias e sonhos em projetos visuais únicos, unindo
-              leveza, estética refinada e design contemporâneo.
+              Olá, sou a <strong>Moon</strong>! Designer autodidata e sempre
+              busco aprimorar técnicas com estudos, e colocar em prática. Minha{" "}
+              <strong>especialidade</strong> é designs de catálogos de
+              cartomantes, mas faço trabalhos para empresas e sites, basta me
+              passar sua ideia que fazemos um orçamento e coloco o que você
+              deseja em prática!
             </p>
 
             {/* Tags */}
@@ -146,27 +143,29 @@ export function SobreMimSection() {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {MOODBOARD.map((item) => (
-            <div
+            <motion.div
               key={item.id}
-              className={`group relative h-24 rounded-xl overflow-hidden border border-[#d8e1ea] ${item.bg} flex items-center justify-center`}>
-              {item.image && !moodErrors[item.id] ? (
+              whileHover={{ y: -2 }}
+              transition={{ type: "spring", stiffness: 320, damping: 24 }}
+              className={`group relative h-24 sm:h-28 rounded-xl overflow-hidden border border-[#d8e1ea] hover:border-[#94a6b7] shadow-2xs ${item.bg} flex items-center justify-center transition-colors`}>
+              {!moodErrors[item.id] ? (
                 <img
                   src={item.image}
                   alt={item.label}
                   onError={() =>
                     setMoodErrors((prev) => ({ ...prev, [item.id]: true }))
                   }
-                  className={`w-full h-full ${item.fit} group-hover:scale-105 transition-transform duration-300`}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
               ) : (
-                <div className="flex flex-col items-center text-white/95">
+                <div className="flex flex-col items-center text-[#4a607a]">
                   <span className="text-2xl">{item.fallback}</span>
                   <span className="text-[10.5px] font-medium mt-1">
                     {item.label}
                   </span>
                 </div>
               )}
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -8,11 +8,10 @@ interface DesktopFoldersProps {
 
 const FOLDERS: { id: SectionId; label: string }[] = [
   { id: "inicio", label: "Início" },
-  { id: "projetos", label: "Projetos" },
   { id: "sobre", label: "Sobre Mim" },
+  { id: "projetos", label: "Projetos" },
   { id: "habilidades", label: "Habilidades" },
   { id: "contato", label: "Contato" },
-  { id: "comissoes", label: "Comissões" },
 ];
 
 function MacFolderIcon() {
