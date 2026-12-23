@@ -11,7 +11,7 @@ function FinderIcon() {
   return (
     <svg
       viewBox="0 0 64 64"
-      className="w-10 h-10 drop-shadow-md select-none"
+      className="w-9 h-9 sm:w-10 sm:h-10 drop-shadow-md select-none"
       fill="none">
       <defs>
         <linearGradient
@@ -80,7 +80,7 @@ function LaunchpadIcon() {
   return (
     <svg
       viewBox="0 0 64 64"
-      className="w-10 h-10 drop-shadow-md select-none"
+      className="w-9 h-9 sm:w-10 sm:h-10 drop-shadow-md select-none"
       fill="none">
       <defs>
         <linearGradient
@@ -127,7 +127,7 @@ function AppStoreIcon() {
   return (
     <svg
       viewBox="0 0 64 64"
-      className="w-10 h-10 drop-shadow-md select-none"
+      className="w-9 h-9 sm:w-10 sm:h-10 drop-shadow-md select-none"
       fill="none">
       <defs>
         <linearGradient
@@ -175,7 +175,7 @@ function DockFolderIcon() {
   return (
     <svg
       viewBox="0 0 64 56"
-      className="w-10 h-9 drop-shadow-md select-none"
+      className="w-9 h-8 sm:w-10 sm:h-9 drop-shadow-md select-none"
       fill="none">
       <defs>
         <linearGradient
@@ -217,7 +217,7 @@ function TrashIcon() {
   return (
     <svg
       viewBox="0 0 64 64"
-      className="w-10 h-10 drop-shadow-md select-none"
+      className="w-9 h-9 sm:w-10 sm:h-10 drop-shadow-md select-none"
       fill="none">
       <defs>
         <linearGradient
@@ -274,17 +274,18 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
     .toUpperCase();
   const dayNumber = now.getDate();
 
+  // No celular aparecem os 5 apps essenciais + Lixeira; no computador aparecem todos
   const mainApps: DockItemConfig[] = [
     {
       id: "finder",
-      label: "Finder",
+      label: "Início",
       target: "inicio",
       withSidebar: true,
       icon: <FinderIcon />,
     },
     {
       id: "launchpad",
-      label: "Launchpad",
+      label: "Projetos",
       target: "projetos",
       icon: <LaunchpadIcon />,
     },
@@ -292,10 +293,11 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
       id: "safari",
       label: "Safari",
       target: "inicio",
+      hideOnMobile: true,
       icon: (
-        <div className="w-10 h-10 rounded-[11px] bg-white flex items-center justify-center shadow-md border border-slate-200">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#4bb5ff] to-[#1e6de0] flex items-center justify-center text-white">
-            <Compass className="w-5 h-5" />
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[11px] bg-white flex items-center justify-center shadow-md border border-slate-200">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-b from-[#4bb5ff] to-[#1e6de0] flex items-center justify-center text-white">
+            <Compass className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
       ),
@@ -305,7 +307,7 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
       label: "Redes Sociais",
       target: "contato",
       icon: (
-        <div className="w-10 h-10 rounded-[11px] bg-gradient-to-b from-[#b4c8dc] to-[#7d97b0] flex items-center justify-center shadow-md border border-white/50 text-white">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[11px] bg-gradient-to-b from-[#b4c8dc] to-[#7d97b0] flex items-center justify-center shadow-md border border-white/50 text-white">
           <AtSign className="w-5 h-5 stroke-[2.5]" />
         </div>
       ),
@@ -339,10 +341,10 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
     },
     {
       id: "notas",
-      label: "Notas",
+      label: "Sobre Mim",
       target: "sobre",
       icon: (
-        <div className="w-10 h-10 rounded-[11px] bg-white overflow-hidden flex flex-col shadow-md border border-slate-200">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[11px] bg-white overflow-hidden flex flex-col shadow-md border border-slate-200">
           <div className="h-2.5 bg-gradient-to-r from-[#f7d046] to-[#f2b824]" />
           <div className="flex-1 p-1.5 flex flex-col justify-center gap-1">
             <div className="h-[2px] bg-slate-200 rounded" />
@@ -354,11 +356,11 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
     },
     {
       id: "photoshop",
-      label: "Photoshop",
+      label: "Habilidades",
       target: "habilidades",
       icon: (
-        <div className="w-10 h-10 rounded-[11px] bg-[#001e36] border-2 border-[#31a8ff]/80 flex items-center justify-center shadow-md">
-          <span className="text-[#31a8ff] font-bold text-[15px] tracking-tight leading-none select-none">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[11px] bg-[#001e36] border-2 border-[#31a8ff]/80 flex items-center justify-center shadow-md">
+          <span className="text-[#31a8ff] font-bold text-[14px] sm:text-[15px] tracking-tight leading-none select-none">
             Ps
           </span>
         </div>
@@ -394,6 +396,7 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
       id: "music",
       label: "Apple Music",
       target: "sobre",
+      hideOnMobile: true,
       icon: (
         <div className="w-10 h-10 rounded-[11px] bg-gradient-to-b from-[#fa586a] to-[#e62247] flex items-center justify-center shadow-md text-white">
           <Music className="w-5 h-5 stroke-[2.3]" />
@@ -425,11 +428,12 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
       id: "pasta-projetos",
       label: "Projetos",
       target: "projetos",
+      hideOnMobile: true,
       icon: <DockFolderIcon />,
     },
     {
       id: "lixeira",
-      label: "Lixeira",
+      label: "Fechar",
       target: "close",
       icon: <TrashIcon />,
     },
@@ -456,15 +460,16 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
     return (
       <motion.button
         key={item.id}
-        whileHover={{ scale: 1.24, y: -8 }}
-        whileTap={{ scale: 0.94 }}
+        whileHover={{ scale: 1.2, y: -6 }}
+        whileTap={{ scale: 0.92 }}
         transition={{ type: "spring", stiffness: 400, damping: 22 }}
         onClick={() => handleClick(item)}
+        aria-label={item.label}
         className={`group relative flex-col items-center cursor-pointer focus:outline-none ${
           item.hideOnMobile ? "hidden md:flex" : "flex"
         }`}>
-        {/* Tooltip flutuante */}
-        <span className="pointer-events-none absolute -top-9 px-2.5 py-0.5 rounded-md bg-slate-800/85 text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+        {/* Tooltip apenas em telas com mouse */}
+        <span className="hidden md:block pointer-events-none absolute -top-9 px-2.5 py-0.5 rounded-md bg-slate-800/85 text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
           {item.label}
         </span>
 
@@ -481,14 +486,16 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
   };
 
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 max-w-[96vw]">
+    <div
+      className="fixed left-1/2 -translate-x-1/2 z-40 max-w-[96vw]"
+      style={{ bottom: "max(0.65rem, env(safe-area-inset-bottom))" }}>
       <nav
         aria-label="Dock do macOS"
-        className="flex items-end gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl bg-white/55 backdrop-blur-xl border border-white/75 shadow-[0_12px_32px_rgba(100,120,140,0.3)]">
+        className="flex items-end gap-2 sm:gap-2 px-3 py-1.5 sm:py-2 rounded-2xl bg-white/60 backdrop-blur-xl border border-white/75 shadow-[0_12px_32px_rgba(100,120,140,0.3)]">
         {mainApps.map(renderDockButton)}
 
         {/* Divisória vertical clássica do Dock do macOS */}
-        <div className="w-[1px] h-9 bg-slate-400/45 mx-1 mb-1.5 shrink-0" />
+        <div className="w-[1px] h-8 sm:h-9 bg-slate-400/45 mx-0.5 sm:mx-1 mb-1.5 shrink-0" />
 
         {utilityApps.map(renderDockButton)}
       </nav>

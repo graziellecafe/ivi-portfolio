@@ -17,11 +17,11 @@ export function App() {
   };
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden">
+    <main className="relative w-full h-[100dvh] overflow-hidden select-none">
       <DesktopBackground />
       <TopBar />
 
-      {/* Pastas na esquerda: abrem direto SEM barra lateral */}
+      {/* Pastas da área de trabalho: abrem direto SEM barra lateral */}
       <DesktopFolders
         activeSection={activeSection}
         onOpenSection={(section) => handleOpenSection(section, false)}

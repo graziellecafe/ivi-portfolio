@@ -181,7 +181,6 @@ const CLIENT_CLUES: {
   },
 ];
 
-/** Laço de cetim azul encostado no canto superior direito do card */
 function BlueSatinBow() {
   return (
     <motion.svg
@@ -191,7 +190,7 @@ function BlueSatinBow() {
       exit={{ opacity: 0, scale: 0.45, rotate: -10 }}
       transition={{ type: "spring", stiffness: 360, damping: 20 }}
       aria-hidden="true"
-      className="pointer-events-none absolute -top-5 -right-4 z-30 w-14 h-12 drop-shadow-[0_6px_12px_rgba(100,126,152,0.38)] select-none"
+      className="pointer-events-none absolute -top-4 -right-1.5 sm:-top-5 sm:-right-3 z-30 w-12 h-10 sm:w-14 sm:h-12 drop-shadow-[0_6px_12px_rgba(100,126,152,0.38)] select-none"
       fill="none">
       <defs>
         <linearGradient
@@ -286,7 +285,6 @@ function BlueSatinBow() {
   );
 }
 
-/** Concha do mar perolada encostada no canto superior direito do card */
 function SeashellSticker() {
   return (
     <motion.svg
@@ -296,7 +294,7 @@ function SeashellSticker() {
       exit={{ opacity: 0, scale: 0.45, rotate: -14 }}
       transition={{ type: "spring", stiffness: 360, damping: 20 }}
       aria-hidden="true"
-      className="pointer-events-none absolute -top-5 -right-4 z-30 w-13 h-12 drop-shadow-[0_6px_12px_rgba(100,126,152,0.38)] select-none"
+      className="pointer-events-none absolute -top-4 -right-1.5 sm:-top-5 sm:-right-3 z-30 w-11 h-10 sm:w-13 sm:h-12 drop-shadow-[0_6px_12px_rgba(100,126,152,0.38)] select-none"
       fill="none">
       <defs>
         <linearGradient
@@ -323,7 +321,6 @@ function SeashellSticker() {
         </linearGradient>
       </defs>
 
-      {/* Base da concha */}
       <path
         d="M32 61 L26 70 C34 73 54 73 62 70 L56 61 Z"
         fill="url(#shellBase)"
@@ -331,8 +328,6 @@ function SeashellSticker() {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-
-      {/* Leque principal da concha */}
       <path
         d="M44 65 C22 65 9 47 12 30 C14 19 23 13 31 15 C35 9 41 8 44 10 C47 8 53 9 57 15 C65 13 74 19 76 30 C79 47 66 65 44 65 Z"
         fill="url(#shellBody)"
@@ -340,8 +335,6 @@ function SeashellSticker() {
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-
-      {/* Nervuras delicadas */}
       <path
         d="M44 63 V12 M44 63 L30 16 M44 63 L58 16 M44 63 L18 25 M44 63 L70 25 M44 63 L15 41 M44 63 L73 41"
         stroke="#94a6b7"
@@ -349,8 +342,6 @@ function SeashellSticker() {
         strokeWidth="1.25"
         strokeLinecap="round"
       />
-
-      {/* Brilho perolado */}
       <path
         d="M27 28 C33 21 43 19 52 22"
         stroke="#ffffff"
@@ -358,8 +349,6 @@ function SeashellSticker() {
         strokeWidth="2.2"
         strokeLinecap="round"
       />
-
-      {/* Pérola na base */}
       <circle
         cx="44"
         cy="63"
@@ -373,7 +362,6 @@ function SeashellSticker() {
   );
 }
 
-/** Overlay de textura de papel amassado/artesanal para o modo "Luz & Textura" */
 function CrumpledPaperOverlay() {
   return (
     <motion.div
@@ -382,8 +370,7 @@ function CrumpledPaperOverlay() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
       aria-hidden="true"
-      className="pointer-events-none absolute -inset-5 sm:-inset-7 z-20 overflow-hidden">
-      {/* Granulação 3D de papel amassado via filtro SVG */}
+      className="pointer-events-none absolute -inset-4 sm:-inset-7 z-20 overflow-hidden">
       <svg className="w-full h-full opacity-[0.42] mix-blend-multiply">
         <defs>
           <filter
@@ -411,7 +398,6 @@ function CrumpledPaperOverlay() {
         <rect width="100%" height="100%" filter="url(#crumpledPaperFilter)" />
       </svg>
 
-      {/* Vincos suaves diagonais simulando dobras de papel amassado */}
       <div
         className="absolute inset-0 opacity-65 mix-blend-multiply"
         style={{
@@ -442,7 +428,6 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
   const [activeDetailId, setActiveDetailId] = useState<DetailId | null>(null);
   const [clueIndex, setClueIndex] = useState(0);
 
-  // Estado do flash da câmera no card "Print aleatório às 2h da manhã"
   const [flashCount, setFlashCount] = useState(0);
   const [isFlashing, setIsFlashing] = useState(false);
   const flashTimerRef = useRef<number | null>(null);
@@ -455,7 +440,6 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
     DETAIL_NOTES.find((item) => item.id === activeDetailId) ?? null;
   const activeClue = CLIENT_CLUES[clueIndex];
 
-  // Flags dos efeitos visuais de "Amor pelos Detalhes"
   const isTipografia = activeDetailId === "tipografia";
   const isEnfeites = activeDetailId === "enfeites";
   const isRespiro = activeDetailId === "respiro";
@@ -515,10 +499,9 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
 
   return (
     <div
-      className={`relative transition-all duration-500 pr-1 ${
-        isRespiro ? "space-y-7 py-1" : "space-y-5"
+      className={`relative transition-all duration-500 px-1 sm:px-0 sm:pr-2 ${
+        isRespiro ? "space-y-6 sm:space-y-7 py-1" : "space-y-4 sm:space-y-5"
       }`}>
-      {/* Textura de papel amassado cobrindo a página quando "Luz & Textura" está ativo */}
       <AnimatePresence>
         {isTexturas && <CrumpledPaperOverlay key="crumpled-paper" />}
       </AnimatePresence>
@@ -526,7 +509,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
       {/* Banner Principal MOON */}
       <div
         className={`relative overflow-hidden rounded-2xl border bg-[#e6eef4] transition-all duration-500 ${
-          isRespiro ? "px-6 py-6 sm:px-8 sm:py-7" : "px-5 py-5 sm:px-7 sm:py-6"
+          isRespiro ? "px-5 py-5 sm:px-8 sm:py-7" : "px-4 py-4 sm:px-7 sm:py-6"
         } ${
           isEnfeites
             ? "border-[#94a6b7] ring-2 ring-[#dae3ea] ring-offset-2 shadow-[0_10px_24px_rgba(148,166,183,0.22)]"
@@ -554,7 +537,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
           <div className="pointer-events-none absolute inset-2 rounded-xl border border-dashed border-white/85" />
         )}
 
-        <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
           {/* Logo MOON */}
           <div className="flex items-center justify-center sm:justify-start shrink-0">
             {!logoError ? (
@@ -562,10 +545,10 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
                 src="/assets/moon-logo.png"
                 alt="Logo MOON"
                 onError={() => setLogoError(true)}
-                className="h-14 sm:h-16 w-auto object-contain drop-shadow-sm"
+                className="h-12 sm:h-16 w-auto object-contain drop-shadow-sm"
               />
             ) : (
-              <span className="text-3xl font-serif font-bold tracking-wider text-[#4a607a]">
+              <span className="text-2xl sm:text-3xl font-serif font-bold tracking-wider text-[#4a607a]">
                 MOON
               </span>
             )}
@@ -574,7 +557,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
           {/* Saudação Central */}
           <div className="text-center">
             <h1
-              className={`text-2xl sm:text-[28px] font-bold text-[#141c2b] leading-tight transition-all duration-300 ${
+              className={`text-xl sm:text-[28px] font-bold text-[#141c2b] leading-tight transition-all duration-300 ${
                 isTipografia
                   ? "font-serif italic tracking-wide text-[#2c3e55]"
                   : "tracking-tight"
@@ -583,7 +566,9 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
             </h1>
             <p
               className={`mt-1 text-xs sm:text-sm font-medium text-[#374151] flex items-center justify-center gap-1.5 transition-all duration-300 ${
-                isTipografia ? "tracking-widest uppercase text-[11px]" : ""
+                isTipografia
+                  ? "tracking-widest uppercase text-[10.5px] sm:text-[11px]"
+                  : ""
               }`}>
               <span>Designer</span>
               <span className="text-[#4a607a]">★</span>
@@ -621,7 +606,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
             className={`text-xs sm:text-[13px] text-[#4b5563] transition-all duration-300 ${
               isRespiro ? "leading-loose mt-1" : ""
             }`}>
-            Nenhuma arte nasce de molde pronto — clique nos bloquinhos abaixo
+            Nenhuma arte nasce de molde pronto — toque nos bloquinhos abaixo
             para ver cada detalhe ganhar vida.
           </p>
         </div>
@@ -641,7 +626,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
         className={`relative z-10 grid grid-cols-1 md:grid-cols-3 transition-all duration-500 ${
           isRespiro ? "gap-5" : "gap-3.5"
         }`}>
-        {/* 1. Alquimia das Cores (muda a cor da própria caixinha conforme a bolinha clicada!) */}
+        {/* 1. Alquimia das Cores */}
         <motion.div
           whileHover={{ y: -3 }}
           transition={{ type: "spring", stiffness: 320, damping: 24 }}
@@ -670,7 +655,6 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
               <span>Alquimia das Cores</span>
             </button>
 
-            {/* Seletor de vibes */}
             <div className="mt-3 flex flex-wrap gap-1.5">
               {COLOR_VIBES.map((vibe, idx) => {
                 const isSelected = idx === vibeIndex;
@@ -694,8 +678,8 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
               })}
             </div>
 
-            {/* Bolinhas da paleta clicáveis */}
-            <div className="mt-3.5 flex items-center gap-2.5">
+            {/* Bolinhas maiores para facilitar o toque no celular */}
+            <div className="mt-3.5 flex items-center gap-3 sm:gap-2.5">
               {activeVibe.colors.map((swatch, idx) => {
                 const isColorSelected = selectedColorIndex === idx;
                 return (
@@ -715,7 +699,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
                     aria-label={`Selecionar cor ${swatch.name}`}
                     aria-pressed={isColorSelected}
                     style={{ backgroundColor: swatch.hex }}
-                    className={`w-7 h-7 rounded-full border-2 border-white shadow-sm cursor-pointer transition-shadow ${
+                    className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full border-2 border-white shadow-sm cursor-pointer transition-shadow ${
                       isColorSelected
                         ? isAlchemyDark
                           ? "ring-2 ring-white ring-offset-2 ring-offset-black/15"
@@ -728,7 +712,6 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
             </div>
           </div>
 
-          {/* Nota da vibe OU detalhes da bolinha selecionada */}
           <div className="mt-3 rounded-xl bg-white/92 backdrop-blur-sm border border-white/80 p-2.5 min-h-[68px] flex flex-col justify-center shadow-2xs">
             <AnimatePresence mode="wait">
               {activeColor ? (
@@ -802,12 +785,10 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
                 ? "border-[#c5cfd8] shadow-[0_12px_28px_rgba(120,136,152,0.24)]"
                 : "border-[#dce5ee] hover:border-[#94a6b7]"
           }`}>
-          {/* Laço azul encostado no canto superior direito */}
           <AnimatePresence>
             {isEnfeites && <BlueSatinBow key="satin-bow" />}
           </AnimatePresence>
 
-          {/* Moldura interna delicada quando "Laços & Molduras" está ativo */}
           {isEnfeites && (
             <>
               <div className="pointer-events-none absolute inset-1.5 rounded-xl border border-dashed border-[#94a6b7]/65" />
@@ -875,7 +856,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
                 <span className="text-[#94a6b7] mr-1 not-italic">✦</span>
                 {activeDetail
                   ? activeDetail.text
-                  : "Clique em um dos detalhes acima e veja o visual da página se transformar na hora."}
+                  : "Toque em um dos detalhes acima e veja o visual da página se transformar na hora."}
               </motion.p>
             </AnimatePresence>
           </div>
@@ -898,14 +879,12 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
                 ? "border-[#c5cfd8] shadow-[0_10px_24px_rgba(120,136,152,0.2)]"
                 : "border-[#dce5ee] hover:border-[#94a6b7]"
           }`}>
-          {/* Concha do mar grudada no canto superior direito quando "Suas pequenas manias & símbolos" está ativa */}
           <AnimatePresence>
             {activeClue.id === "manias" && (
               <SeashellSticker key="seashell-sticker" />
             )}
           </AnimatePresence>
 
-          {/* Flash de luz de câmera sobre o card quando "Print aleatório às 2h da manhã" é clicado/selecionado */}
           <AnimatePresence>
             {isFlashing && (
               <motion.div
@@ -941,7 +920,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
                 type="button"
                 onClick={nextClue}
                 title="Ver outra curiosidade"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eef3f7] hover:bg-[#dae3ea] text-[10px] font-semibold text-[#4a607a] transition-colors cursor-pointer">
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#eef3f7] hover:bg-[#dae3ea] text-[10.5px] font-semibold text-[#4a607a] transition-colors cursor-pointer">
                 <RefreshCw className="w-2.5 h-2.5" />
                 <span>Outra</span>
               </button>
@@ -1015,26 +994,25 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
             </AnimatePresence>
           </div>
 
-          {/* Indicadores clicáveis + dica sutil */}
           <div className="mt-2.5 flex flex-col items-center gap-1.5">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2 sm:gap-1.5">
               {CLIENT_CLUES.map((clue, idx) => (
                 <button
                   key={clue.id}
                   type="button"
                   onClick={() => selectClue(idx)}
                   aria-label={`Ver ${clue.title}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  className={`h-2 sm:h-1.5 rounded-full transition-all cursor-pointer ${
                     idx === clueIndex
-                      ? "w-5 bg-[#94a6b7]"
-                      : "w-1.5 bg-[#dae3ea] hover:bg-[#b8cde0]"
+                      ? "w-6 sm:w-5 bg-[#94a6b7]"
+                      : "w-2 sm:w-1.5 bg-[#dae3ea] hover:bg-[#b8cde0]"
                   }`}
                 />
               ))}
             </div>
             <p className="text-[10.5px] text-[#64748b] text-center">
               {activeClue.id === "print"
-                ? "Clique no card para dar o clique 📸"
+                ? "Toque no card para dar o clique 📸"
                 : `Curiosidade ${clueIndex + 1} de ${CLIENT_CLUES.length} • tudo vira pista criativa`}
             </p>
           </div>
@@ -1053,11 +1031,11 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
           ✨ Quer ver essa magia ganhando forma nas cartas de serviço?
         </p>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="w-full sm:w-auto flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => onNavigate("projetos")}
-            className="px-4 py-2 rounded-xl bg-[#94a6b7] hover:brightness-95 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs">
+            className="flex-1 sm:flex-initial px-4 py-2.5 sm:py-2 rounded-xl bg-[#94a6b7] hover:brightness-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs">
             <span>Explorar Projetos</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -1065,7 +1043,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
           <button
             type="button"
             onClick={() => onNavigate("contato")}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#f8fafc] border border-[#d0dce7] text-[#334155] text-xs font-semibold transition-colors cursor-pointer">
+            className="flex-1 sm:flex-initial px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-[#f8fafc] border border-[#d0dce7] text-[#334155] text-xs font-semibold flex items-center justify-center transition-colors cursor-pointer">
             Chamar na DM 💌
           </button>
         </div>

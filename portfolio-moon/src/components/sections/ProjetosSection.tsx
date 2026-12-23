@@ -187,9 +187,17 @@ function getCircularOffset(
 }
 
 function getFanStyle(offset: number, stageWidth: number) {
-  const step1 = Math.min(205, Math.max(76, stageWidth * 0.19));
-  const step2 = Math.min(290, Math.max(108, stageWidth * 0.27));
-  const step3 = Math.min(360, Math.max(132, stageWidth * 0.34));
+  const isCompactMobile = stageWidth < 520;
+
+  const step1 = isCompactMobile
+    ? Math.min(108, Math.max(70, stageWidth * 0.25))
+    : Math.min(205, Math.max(95, stageWidth * 0.19));
+  const step2 = isCompactMobile
+    ? Math.min(148, Math.max(96, stageWidth * 0.35))
+    : Math.min(290, Math.max(130, stageWidth * 0.27));
+  const step3 = isCompactMobile
+    ? Math.min(176, Math.max(112, stageWidth * 0.42))
+    : Math.min(360, Math.max(160, stageWidth * 0.34));
 
   switch (offset) {
     case 0:
@@ -198,54 +206,54 @@ function getFanStyle(offset: number, stageWidth: number) {
       return {
         x: -step1,
         y: 12,
-        scale: 0.84,
+        scale: isCompactMobile ? 0.82 : 0.84,
         rotate: -6,
-        opacity: 0.96,
+        opacity: isCompactMobile ? 0.88 : 0.96,
         zIndex: 20,
       };
     case 1:
       return {
         x: step1,
         y: 12,
-        scale: 0.84,
+        scale: isCompactMobile ? 0.82 : 0.84,
         rotate: 6,
-        opacity: 0.96,
+        opacity: isCompactMobile ? 0.88 : 0.96,
         zIndex: 20,
       };
     case -2:
       return {
         x: -step2,
         y: 22,
-        scale: 0.75,
+        scale: isCompactMobile ? 0.7 : 0.75,
         rotate: -11,
-        opacity: 0.86,
+        opacity: isCompactMobile ? 0.45 : 0.86,
         zIndex: 14,
       };
     case 2:
       return {
         x: step2,
         y: 22,
-        scale: 0.75,
+        scale: isCompactMobile ? 0.7 : 0.75,
         rotate: 11,
-        opacity: 0.86,
+        opacity: isCompactMobile ? 0.45 : 0.86,
         zIndex: 14,
       };
     case -3:
       return {
         x: -step3,
         y: 32,
-        scale: 0.66,
+        scale: isCompactMobile ? 0.6 : 0.66,
         rotate: -16,
-        opacity: 0.72,
+        opacity: isCompactMobile ? 0.18 : 0.72,
         zIndex: 10,
       };
     default:
       return {
         x: step3,
         y: 32,
-        scale: 0.66,
+        scale: isCompactMobile ? 0.6 : 0.66,
         rotate: 16,
-        opacity: 0.72,
+        opacity: isCompactMobile ? 0.18 : 0.72,
         zIndex: 10,
       };
   }
@@ -274,7 +282,7 @@ function HorizontalLightRing({
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
       aria-hidden="true"
-      className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[168%] h-[68%] overflow-visible ${
+      className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[144%] sm:w-[168%] h-[68%] overflow-visible ${
         isBack ? "z-0" : "z-20"
       }`}>
       <defs>
@@ -307,7 +315,6 @@ function HorizontalLightRing({
       <g transform="rotate(-11 210 100)">
         {isBack ? (
           <>
-            {/* Brilho externo da metade de trás */}
             <path
               d="M 18 100 A 192 52 0 0 1 402 100"
               fill="none"
@@ -317,7 +324,6 @@ function HorizontalLightRing({
               strokeLinecap="round"
               filter={`url(#ringGlow-${layer}-${uid})`}
             />
-            {/* Fio de luz principal atrás da carta */}
             <path
               d="M 18 100 A 192 52 0 0 1 402 100"
               fill="none"
@@ -328,7 +334,6 @@ function HorizontalLightRing({
           </>
         ) : (
           <>
-            {/* Halo luminoso da metade da frente */}
             <path
               d="M 402 100 A 192 52 0 0 1 18 100"
               fill="none"
@@ -338,7 +343,6 @@ function HorizontalLightRing({
               strokeLinecap="round"
               filter={`url(#ringGlow-${layer}-${uid})`}
             />
-            {/* Fio de luz principal passando na frente da carta */}
             <path
               d="M 402 100 A 192 52 0 0 1 18 100"
               fill="none"
@@ -348,7 +352,6 @@ function HorizontalLightRing({
               filter={`url(#ringGlow-${layer}-${uid})`}
             />
 
-            {/* Estrelinhas de 4 pontas sobre o arco frontal */}
             <motion.path
               animate={{ opacity: [0.65, 1, 0.65], scale: [0.9, 1.15, 0.9] }}
               transition={{
@@ -385,6 +388,8 @@ function HorizontalLightRing({
 
 export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const zoomTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [stageWidth, setStageWidth] = useState(1050);
   const [activeIndex, setActiveIndex] = useState(DEFAULT_ACTIVE_INDEX);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -460,6 +465,55 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
     });
   };
 
+  // Suporte a gesto de deslizar no celular (swipe) nas cartas e na mini-galeria
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartRef.current) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      const delta = dx < 0 ? 1 : -1;
+      if (
+        isFlipped &&
+        activeService.gallery &&
+        activeService.gallery.length > 1
+      ) {
+        stepGallery(activeService.id, activeService.gallery.length, delta);
+      } else if (delta > 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+  };
+
+  // Suporte a gesto de deslizar no celular dentro do zoom
+  const handleZoomTouchStart = (e: React.TouchEvent) => {
+    zoomTouchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleZoomTouchEnd = (e: React.TouchEvent) => {
+    if (!zoomTouchStartRef.current) return;
+    const dx = e.changedTouches[0].clientX - zoomTouchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - zoomTouchStartRef.current.y;
+    zoomTouchStartRef.current = null;
+
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      stepZoom(dx < 0 ? 1 : -1);
+    }
+  };
+
   // Setas navegam nas cartas; se o zoom estiver aberto, ESC fecha só o zoom
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -488,11 +542,13 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
       onClick={onClose}
-      className="fixed inset-0 z-30 pt-9 pb-[86px] px-4 flex flex-col items-center justify-between bg-[#dae3ea]/12 backdrop-blur-[2.5px] select-none overflow-hidden">
+      className="fixed inset-0 z-30 pt-9 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-[86px] px-3 sm:px-4 flex flex-col items-center justify-between bg-[#dae3ea]/14 backdrop-blur-[2.5px] select-none overflow-hidden">
       {/* Palco compacto com as 7 cartas flutuando sobre o Mac */}
       <div
         ref={stageRef}
-        className="relative flex-1 w-full max-w-5xl flex items-center justify-center">
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative flex-1 w-full max-w-5xl flex items-center justify-center touch-pan-y">
         {/* Seta Esquerda */}
         <button
           type="button"
@@ -501,12 +557,12 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
             handlePrev();
           }}
           aria-label="Carta anterior"
-          className="absolute left-1 sm:left-6 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white border border-white/90 hover:border-[#94a6b7] text-[#334155] hover:text-[#111827] shadow-[0_8px_20px_rgba(100,118,135,0.26)] flex items-center justify-center transition-all cursor-pointer backdrop-blur-md">
+          className="absolute left-0 sm:left-6 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/88 hover:bg-white border border-white/90 hover:border-[#94a6b7] text-[#334155] hover:text-[#111827] shadow-[0_8px_20px_rgba(100,118,135,0.26)] flex items-center justify-center transition-all cursor-pointer backdrop-blur-md">
           <ChevronLeft className="w-5 h-5" />
         </button>
 
-        {/* Cartas em tamanho compacto (escala das cartas da Sakura) */}
-        <div className="relative h-[285px] sm:h-[325px] lg:h-[355px] aspect-[3/4] mt-2">
+        {/* Cartas em tamanho responsivo */}
+        <div className="relative h-[clamp(238px,43dvh,355px)] max-w-[66vw] sm:max-w-none aspect-[3/4] mt-3 sm:mt-2">
           {SERVICES.map((service, index) => {
             const offset = getCircularOffset(index, activeIndex, total);
             const isCenter = offset === 0;
@@ -522,8 +578,12 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                 initial={false}
                 animate={{
                   x: fan.x,
-                  y: cardFlipped ? -6 : fan.y,
-                  scale: cardFlipped ? 1.12 : fan.scale,
+                  y: cardFlipped ? -4 : fan.y,
+                  scale: cardFlipped
+                    ? stageWidth < 520
+                      ? 1.07
+                      : 1.12
+                    : fan.scale,
                   rotate: fan.rotate,
                   opacity: fan.opacity,
                   zIndex: fan.zIndex,
@@ -551,15 +611,15 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                   }
                 }}
                 className="group absolute inset-0 cursor-pointer">
-                {/* Selo "CLIQUE PARA VIRAR" acima da carta central */}
+                {/* Selo "TOQUE PARA VIRAR" acima da carta central */}
                 {isCenter && !cardFlipped && (
                   <motion.div
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 z-40 px-3 py-0.5 rounded-full bg-white/95 border border-[#b8cde0] shadow-[0_4px_14px_rgba(100,118,135,0.26)] flex items-center gap-1 whitespace-nowrap">
+                    className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 z-40 px-2.5 sm:px-3 py-0.5 rounded-full bg-white/95 border border-[#b8cde0] shadow-[0_4px_14px_rgba(100,118,135,0.26)] flex items-center gap-1 whitespace-nowrap">
                     <Sparkles className="w-3 h-3 text-[#94a6b7]" />
-                    <span className="text-[10px] font-bold tracking-wider uppercase text-[#4a607a]">
-                      Clique para virar
+                    <span className="text-[9.5px] sm:text-[10px] font-bold tracking-wider uppercase text-[#4a607a]">
+                      Toque para virar
                     </span>
                   </motion.div>
                 )}
@@ -586,7 +646,7 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                     transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                     style={{ transformStyle: "preserve-3d" }}
                     className="relative w-full h-full">
-                    {/* FRENTE DA CARTA (Arte Whimsical) */}
+                    {/* FRENTE DA CARTA */}
                     <div
                       style={{
                         backfaceVisibility: "hidden",
@@ -624,7 +684,6 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                         </div>
                       )}
 
-                      {/* Brilho suave passando no hover */}
                       <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/35 to-transparent skew-x-12" />
                     </div>
 
@@ -665,10 +724,10 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                               </span>
                             )}
 
-                            {/* Selo flutuante superior bem compacto */}
-                            <div className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-sm border border-[#dae3ea] shadow-xs whitespace-nowrap">
-                              <span className="text-[8.5px] font-bold uppercase tracking-wider text-[#334155]">
-                                ✦ Portfólio Real • {currentGalleryIdx + 1}/
+                            {/* Selo flutuante superior */}
+                            <div className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-white/92 backdrop-blur-sm border border-[#dae3ea] shadow-xs whitespace-nowrap">
+                              <span className="text-[8px] sm:text-[8.5px] font-bold uppercase tracking-wider text-[#334155]">
+                                ✦ {currentGalleryIdx + 1}/
                                 {service.gallery.length}
                               </span>
                             </div>
@@ -681,7 +740,8 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                                 openZoom(service.gallery!, currentGalleryIdx);
                               }}
                               title="Ampliar imagem"
-                              className="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-[#334155] border border-[#dae3ea] shadow-xs flex items-center justify-center cursor-pointer">
+                              aria-label="Ampliar imagem"
+                              className="absolute top-1.5 left-1.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/92 hover:bg-white text-[#334155] border border-[#dae3ea] shadow-xs flex items-center justify-center cursor-pointer">
                               <Maximize2 className="w-3 h-3" />
                             </button>
 
@@ -693,7 +753,8 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                                 setIsFlipped(false);
                               }}
                               title="Virar para a frente"
-                              className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-[#334155] border border-[#dae3ea] shadow-xs flex items-center justify-center cursor-pointer">
+                              aria-label="Virar carta para a frente"
+                              className="absolute top-1.5 right-1.5 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/92 hover:bg-white text-[#334155] border border-[#dae3ea] shadow-xs flex items-center justify-center cursor-pointer">
                               <RotateCw className="w-3 h-3" />
                             </button>
 
@@ -711,8 +772,8 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                                     );
                                   }}
                                   aria-label="Foto anterior"
-                                  className="absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-[#141c2b] shadow-sm flex items-center justify-center cursor-pointer">
-                                  <ChevronLeft className="w-3.5 h-3.5" />
+                                  className="absolute left-1 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/92 hover:bg-white text-[#141c2b] shadow-sm flex items-center justify-center cursor-pointer">
+                                  <ChevronLeft className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                                 </button>
                                 <button
                                   type="button"
@@ -725,21 +786,21 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                                     );
                                   }}
                                   aria-label="Próxima foto"
-                                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/90 hover:bg-white text-[#141c2b] shadow-sm flex items-center justify-center cursor-pointer">
-                                  <ChevronRight className="w-3.5 h-3.5" />
+                                  className="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white/92 hover:bg-white text-[#141c2b] shadow-sm flex items-center justify-center cursor-pointer">
+                                  <ChevronRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                                 </button>
                               </>
                             )}
 
-                            {/* Barra fininha sobreposta embaixo com Behance e Solicitar na DM */}
-                            <div className="absolute bottom-1.5 inset-x-1.5 flex items-center justify-center gap-1.5">
+                            {/* Barra sobreposta embaixo com Behance e Solicitar na DM */}
+                            <div className="absolute bottom-1.5 inset-x-1.5 flex items-center justify-center gap-1">
                               {service.behanceUrl && (
                                 <a
                                   href={service.behanceUrl}
                                   target="_blank"
                                   rel="noreferrer"
                                   onClick={(e) => e.stopPropagation()}
-                                  className="px-2.5 py-1 rounded-full bg-white/92 hover:bg-white text-[#1e293b] text-[9.5px] font-semibold flex items-center gap-1 shadow-sm transition-colors">
+                                  className="px-2 sm:px-2.5 py-1 rounded-full bg-white/92 hover:bg-white text-[#1e293b] text-[9px] sm:text-[9.5px] font-semibold flex items-center gap-1 shadow-sm transition-colors">
                                   <span>Behance</span>
                                   <ExternalLink className="w-2.5 h-2.5" />
                                 </a>
@@ -751,22 +812,22 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                                   e.stopPropagation();
                                   onNavigate("contato");
                                 }}
-                                className="px-2.5 py-1 rounded-full bg-[#94a6b7]/95 hover:bg-[#94a6b7] text-white text-[9.5px] font-semibold shadow-sm transition-colors cursor-pointer">
+                                className="px-2 sm:px-2.5 py-1 rounded-full bg-[#94a6b7]/95 hover:bg-[#94a6b7] text-white text-[9px] sm:text-[9.5px] font-semibold shadow-sm transition-colors cursor-pointer">
                                 Solicitar na DM
                               </button>
                             </div>
                           </div>
                         </div>
                       ) : (
-                        /* MODO 2: Ficha "O que está incluso" compacta para os outros 6 serviços */
-                        <div className="flex-1 p-2.5 flex flex-col">
-                          <div className="flex-1 rounded-xl border border-[#dae3ea] p-2.5 flex flex-col justify-between overflow-hidden">
+                        /* MODO 2: Ficha "O que está incluso" com rolagem interna em telas pequenas */
+                        <div className="flex-1 p-2 sm:p-2.5 flex flex-col min-h-0">
+                          <div className="flex-1 min-h-0 rounded-xl border border-[#dae3ea] p-2 sm:p-2.5 flex flex-col justify-between overflow-y-auto overscroll-contain no-scrollbar">
                             <div className="flex items-start justify-between gap-1.5">
                               <div className="min-w-0">
-                                <p className="text-[8.5px] font-bold uppercase tracking-widest text-[#94a6b7]">
+                                <p className="text-[8px] sm:text-[8.5px] font-bold uppercase tracking-widest text-[#94a6b7]">
                                   {service.number} • Serviço MOON
                                 </p>
-                                <h3 className="text-[13px] sm:text-sm font-bold text-[#141c2b] leading-tight truncate">
+                                <h3 className="text-xs sm:text-sm font-bold text-[#141c2b] leading-tight truncate">
                                   {service.title}
                                 </h3>
                               </div>
@@ -778,25 +839,26 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                                   setIsFlipped(false);
                                 }}
                                 title="Virar para a frente"
+                                aria-label="Virar carta para a frente"
                                 className="shrink-0 p-1 rounded-lg bg-[#eef3f7] hover:bg-[#dae3ea] text-[#4b5563] transition-colors cursor-pointer">
                                 <RotateCw className="w-3 h-3" />
                               </button>
                             </div>
 
-                            <p className="mt-1.5 text-[10px] sm:text-[10.5px] leading-snug text-[#4b5563]">
+                            <p className="mt-1 text-[9.5px] sm:text-[10.5px] leading-snug text-[#4b5563]">
                               {service.description}
                             </p>
 
-                            <div className="my-2 rounded-lg bg-[#f4f7fa] border border-[#dae3ea] p-2">
-                              <p className="text-[8.5px] font-bold uppercase tracking-wider text-[#94a6b7] mb-1 flex items-center gap-1">
+                            <div className="my-1.5 sm:my-2 rounded-lg bg-[#f4f7fa] border border-[#dae3ea] p-2">
+                              <p className="text-[8px] sm:text-[8.5px] font-bold uppercase tracking-wider text-[#94a6b7] mb-1 flex items-center gap-1">
                                 <Sparkles className="w-2.5 h-2.5" />
                                 <span>O que está incluso</span>
                               </p>
-                              <ul className="space-y-1">
+                              <ul className="space-y-0.5 sm:space-y-1">
                                 {service.includes.map((item) => (
                                   <li
                                     key={item}
-                                    className="text-[9.5px] sm:text-[10px] leading-tight text-[#334155] flex items-start gap-1.5">
+                                    className="text-[9px] sm:text-[10px] leading-tight text-[#334155] flex items-start gap-1.5">
                                     <span className="text-[#94a6b7]">✦</span>
                                     <span>{item}</span>
                                   </li>
@@ -804,9 +866,9 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                               </ul>
                             </div>
 
-                            <div className="space-y-1.5">
+                            <div className="space-y-1.5 pt-0.5">
                               <div className="text-center">
-                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#eef3f7] border border-[#dae3ea] text-[8.5px] font-medium text-[#4a607a]">
+                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#eef3f7] border border-[#dae3ea] text-[8px] sm:text-[8.5px] font-medium text-[#4a607a]">
                                   {service.audience}
                                 </span>
                               </div>
@@ -817,7 +879,7 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                                   e.stopPropagation();
                                   onNavigate("contato");
                                 }}
-                                className="w-full py-1.5 px-2 rounded-lg bg-[#94a6b7] hover:brightness-95 text-white text-[10.5px] font-semibold transition-all cursor-pointer shadow-2xs">
+                                className="w-full py-1.5 px-2 rounded-lg bg-[#94a6b7] hover:brightness-95 text-white text-[10px] sm:text-[10.5px] font-semibold transition-all cursor-pointer shadow-2xs">
                                 Solicitar na DM
                               </button>
                             </div>
@@ -828,7 +890,7 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                   </motion.div>
                 </div>
 
-                {/* CAMADA 3 (z-20): Arco da FRENTE da linha luminosa horizontal passando sobre o card */}
+                {/* CAMADA 3 (z-20): Arco da FRENTE da linha luminosa horizontal */}
                 <AnimatePresence>
                   {isCenter && (
                     <HorizontalLightRing
@@ -852,19 +914,19 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
             handleNext();
           }}
           aria-label="Próxima carta"
-          className="absolute right-1 sm:right-6 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/85 hover:bg-white border border-white/90 hover:border-[#94a6b7] text-[#334155] hover:text-[#111827] shadow-[0_8px_20px_rgba(100,118,135,0.26)] flex items-center justify-center transition-all cursor-pointer backdrop-blur-md">
+          className="absolute right-0 sm:right-6 top-1/2 -translate-y-1/2 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/88 hover:bg-white border border-white/90 hover:border-[#94a6b7] text-[#334155] hover:text-[#111827] shadow-[0_8px_20px_rgba(100,118,135,0.26)] flex items-center justify-center transition-all cursor-pointer backdrop-blur-md">
           <ChevronRight className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Card translúcido compacto inferior (igual ao do seu portfólio) */}
+      {/* Card translúcido compacto inferior */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative z-40 w-full max-w-sm rounded-2xl bg-white/82 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(100,118,135,0.24)] px-5 py-3 text-center">
-        <p className="text-[9.5px] font-bold uppercase tracking-widest text-[#94a6b7]">
+        className="relative z-40 w-full max-w-sm rounded-2xl bg-white/86 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(100,118,135,0.24)] px-4 sm:px-5 py-2.5 sm:py-3 text-center">
+        <p className="text-[9px] sm:text-[9.5px] font-bold uppercase tracking-widest text-[#94a6b7]">
           Serviço {activeIndex + 1} de {total} •{" "}
           {activeService.gallery ? "Portfólio Real" : "MOON Design"}
         </p>
@@ -873,14 +935,14 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
           {activeService.title}
         </h2>
 
-        <p className="text-[11px] text-[#4b5563] mt-0.5 truncate">
+        <p className="text-[10.5px] sm:text-[11px] text-[#4b5563] mt-0.5 truncate">
           {isFlipped && activeGalleryItem
             ? `${activeGalleryItem.title} — ${activeGalleryItem.subtitle}`
             : activeService.audience}
         </p>
 
         {/* Bolinhas de paginação */}
-        <div className="mt-2 flex items-center justify-center gap-1.5">
+        <div className="mt-1.5 sm:mt-2 flex items-center justify-center gap-1.5">
           {SERVICES.map((service, index) => {
             const isSelected = index === activeIndex;
             return (
@@ -900,25 +962,25 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
         </div>
 
         {/* Botões pílula */}
-        <div className="mt-2.5 flex items-center justify-center gap-2">
+        <div className="mt-2 sm:mt-2.5 flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#f4f7fa] border border-[#d0dce7] text-[#334155] text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer">
-            <span>Fechar Projetos</span>
+            className="px-3 sm:px-3.5 py-1.5 rounded-full bg-white hover:bg-[#f4f7fa] border border-[#d0dce7] text-[#334155] text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer">
+            <span>Fechar</span>
             <X className="w-3 h-3" />
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate("contato")}
-            className="px-3.5 py-1.5 rounded-full bg-[#94a6b7] hover:brightness-95 text-white text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-xs">
+            className="px-3 sm:px-3.5 py-1.5 rounded-full bg-[#94a6b7] hover:brightness-95 text-white text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer shadow-xs">
             <span>Solicitar na DM</span>
             <ArrowRight className="w-3 h-3" />
           </button>
         </div>
 
-        <p className="mt-2 text-[10px] text-slate-400">
+        <p className="mt-1.5 sm:mt-2 text-[10px] text-slate-400">
           desenvolvido por{" "}
           <a
             href="https://oi-eu-sou-a-cafe.vercel.app/"
@@ -941,20 +1003,22 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setZoomState(null)}
-                className="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+                className="fixed inset-0 z-[100] bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-6">
                 <motion.div
                   initial={{ scale: 0.94, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.94, opacity: 0 }}
                   transition={{ type: "spring", stiffness: 320, damping: 26 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="relative max-w-3xl w-[94vw] max-h-[94vh] rounded-2xl bg-white p-3.5 sm:p-5 shadow-2xl border border-[#dae3ea] flex flex-col">
-                  <div className="flex items-center justify-between gap-3 mb-3 px-1">
+                  onTouchStart={handleZoomTouchStart}
+                  onTouchEnd={handleZoomTouchEnd}
+                  className="relative max-w-3xl w-[95vw] max-h-[92dvh] rounded-2xl bg-white p-3 sm:p-5 shadow-2xl border border-[#dae3ea] flex flex-col">
+                  <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-3 px-1">
                     <div className="min-w-0">
-                      <h4 className="text-base sm:text-lg font-bold text-[#141c2b] truncate">
+                      <h4 className="text-sm sm:text-lg font-bold text-[#141c2b] truncate">
                         {zoomState.items[zoomState.index].title}
                       </h4>
-                      <p className="text-xs text-[#64748b] truncate">
+                      <p className="text-[11px] sm:text-xs text-[#64748b] truncate">
                         {zoomState.items[zoomState.index].subtitle}
                       </p>
                     </div>
@@ -971,7 +1035,7 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                     <img
                       src={zoomState.items[zoomState.index].image}
                       alt={zoomState.items[zoomState.index].title}
-                      className="w-full max-h-[78vh] object-contain"
+                      className="w-full max-h-[74dvh] object-contain"
                     />
 
                     {zoomState.items.length > 1 && (
@@ -980,23 +1044,22 @@ export function ProjetosSection({ onNavigate, onClose }: ProjetosSectionProps) {
                           type="button"
                           onClick={() => stepZoom(-1)}
                           aria-label="Imagem anterior"
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#141c2b] border border-[#dae3ea] shadow-md flex items-center justify-center cursor-pointer">
+                          className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-[#141c2b] border border-[#dae3ea] shadow-md flex items-center justify-center cursor-pointer">
                           <ChevronLeft className="w-5 h-5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => stepZoom(1)}
                           aria-label="Próxima imagem"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#141c2b] border border-[#dae3ea] shadow-md flex items-center justify-center cursor-pointer">
+                          className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-[#141c2b] border border-[#dae3ea] shadow-md flex items-center justify-center cursor-pointer">
                           <ChevronRight className="w-5 h-5" />
                         </button>
                       </>
                     )}
                   </div>
 
-                  <p className="mt-2.5 text-center text-xs text-[#64748b]">
-                    {zoomState.index + 1} de {zoomState.items.length} • use ← →
-                    ou Esc
+                  <p className="mt-2 text-center text-xs text-[#64748b]">
+                    {zoomState.index + 1} de {zoomState.items.length}
                   </p>
                 </motion.div>
               </motion.div>
