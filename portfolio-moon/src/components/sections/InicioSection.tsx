@@ -1019,7 +1019,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
         </motion.div>
       </div>
 
-      {/* Barra delicada de atalho para Projetos e Contato */}
+      {/* Barra delicada de atalho para Serviços Fornecidos e Contato */}
       <div
         className={`relative z-10 rounded-2xl bg-[#eef3f7]/85 border border-[#dce5ee] px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 transition-all duration-500 ${
           isEnfeites ? "border-[#94a6b7]/70" : ""
@@ -1036,7 +1036,7 @@ export function InicioSection({ onNavigate }: InicioSectionProps) {
             type="button"
             onClick={() => onNavigate("projetos")}
             className="flex-1 sm:flex-initial px-4 py-2.5 sm:py-2 rounded-xl bg-[#94a6b7] hover:brightness-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs">
-            <span>Explorar Projetos</span>
+            <span>Serviços Fornecidos</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
 

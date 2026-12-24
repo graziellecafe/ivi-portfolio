@@ -32,7 +32,7 @@ const SIDEBAR_ITEMS: {
 }[] = [
   { id: "inicio", label: "Início", icon: Home },
   { id: "sobre", label: "Sobre Mim", icon: User },
-  { id: "projetos", label: "Projetos", icon: Folder },
+  { id: "projetos", label: "Serviços Fornecidos", icon: Folder },
   { id: "habilidades", label: "Habilidades", icon: Zap },
   { id: "contato", label: "Contato", icon: Mail },
 ];
@@ -40,7 +40,7 @@ const SIDEBAR_ITEMS: {
 const SECTION_TITLES: Record<SectionId, string> = {
   inicio: "Início",
   sobre: "Sobre Mim",
-  projetos: "Projetos",
+  projetos: "Serviços Fornecidos",
   habilidades: "Habilidades",
   contato: "Contato",
 };
@@ -67,7 +67,7 @@ export function MacWindow({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  // Apenas Projetos abre sem modal, com fundo transparente mostrando o Mac atrás
+  // Apenas Serviços Fornecidos abre sem modal, com fundo transparente mostrando o Mac atrás
   if (activeSection === "projetos") {
     return <ProjetosSection onNavigate={onSelectSection} onClose={onClose} />;
   }
@@ -191,7 +191,7 @@ export function MacWindow({
       <div className="flex-1 flex overflow-hidden">
         {/* Barra lateral clássica do Finder no Desktop */}
         {showSidebar && (
-          <aside className="hidden md:flex w-48 lg:w-52 shrink-0 bg-[#eef3f7] border-r border-[#dae3ea] p-3 flex-col gap-1 overflow-y-auto">
+          <aside className="hidden md:flex w-52 shrink-0 bg-[#eef3f7] border-r border-[#dae3ea] p-3 flex-col gap-1 overflow-y-auto">
             {SIDEBAR_ITEMS.map((item) => {
               const Icon = item.icon;
               const isSelected = activeSection === item.id;

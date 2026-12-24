@@ -285,7 +285,7 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
     },
     {
       id: "launchpad",
-      label: "Projetos",
+      label: "Serviços Fornecidos",
       target: "projetos",
       icon: <LaunchpadIcon />,
     },
@@ -426,7 +426,7 @@ export function Dock({ activeSection, onOpenSection }: DockProps) {
   const utilityApps: DockItemConfig[] = [
     {
       id: "pasta-projetos",
-      label: "Projetos",
+      label: "Serviços Fornecidos",
       target: "projetos",
       hideOnMobile: true,
       icon: <DockFolderIcon />,

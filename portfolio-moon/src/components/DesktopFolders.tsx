@@ -9,7 +9,7 @@ interface DesktopFoldersProps {
 const FOLDERS: { id: SectionId; label: string }[] = [
   { id: "inicio", label: "Início" },
   { id: "sobre", label: "Sobre Mim" },
-  { id: "projetos", label: "Projetos" },
+  { id: "projetos", label: "Serviços Fornecidos" },
   { id: "habilidades", label: "Habilidades" },
   { id: "contato", label: "Contato" },
 ];
@@ -68,7 +68,7 @@ export function DesktopFolders({
   return (
     <aside
       aria-label="Pastas da área de trabalho"
-      className="fixed inset-x-3 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[310px] flex flex-wrap justify-center gap-x-2 gap-y-2 md:inset-x-auto md:bottom-auto md:left-4 md:top-12 md:mx-0 md:max-w-none md:flex-col md:flex-nowrap md:justify-start md:gap-3">
+      className="fixed inset-x-2 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[320px] flex flex-wrap justify-center gap-x-2 gap-y-2 md:inset-x-auto md:bottom-auto md:left-4 md:top-12 md:mx-0 md:max-w-none md:flex-col md:flex-nowrap md:justify-start md:gap-2.5">
       {FOLDERS.map((folder) => {
         const isActive = activeSection === folder.id;
 
@@ -78,10 +78,10 @@ export function DesktopFolders({
             whileHover={{ scale: 1.07 }}
             whileTap={{ scale: 0.94 }}
             onClick={() => onOpenSection(folder.id)}
-            className="group flex flex-col items-center w-[88px] sm:w-24 md:w-20 p-1.5 rounded-xl cursor-pointer transition-colors hover:bg-white/40 active:bg-white/55 focus:outline-none">
+            className="group flex flex-col items-center w-[96px] sm:w-24 md:w-24 p-1.5 rounded-xl cursor-pointer transition-colors hover:bg-white/40 active:bg-white/55 focus:outline-none">
             <MacFolderIcon uid={folder.id} />
             <span
-              className={`mt-1 px-2 py-0.5 rounded-md text-[11px] md:text-[11.5px] font-medium leading-tight text-center whitespace-nowrap transition-colors ${
+              className={`mt-1 px-2 py-0.5 rounded-md text-[11px] md:text-[11.5px] font-medium leading-tight text-center transition-colors ${
                 isActive
                   ? "bg-[#94a6b7] text-white shadow-xs"
                   : "text-slate-700 bg-white/60 backdrop-blur-xs group-hover:bg-white/85"
